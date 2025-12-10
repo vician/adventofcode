@@ -5,29 +5,40 @@ from itertools import combinations
 
 nb = 12
 
+def joltage(battery, count=12):
+    pos = 0
+    l = len(battery)
+    cells = []
+    for i in range(count):
+        a = max(list(battery[pos:l - (count - i - 1)]))
+        print(a, pos, l - (count - i - 1))
+        cells.append(a)
+        pos += battery[pos:].index(a) + 1
+    return int(''.join(cells))
+
+#def largest_joltage(line):
+#    max_joltage = 0
+#    for x in list(combinations(line,nb)):
+#        s = ''.join(x)
+#        if int(s) > max_joltage:
+#            max_joltage = int(s)
+#    print(max_joltage)
+#    return max_joltage
+
 def largest_joltage(line):
     max_joltage = 0
-    for x in list(combinations(line,nb)):
-        s = ''.join(x)
-        if int(s) > max_joltage:
-            max_joltage = int(s)
-    print(max_joltage)
+    index = [x for x in range(0, nb)]
+    while True:
+        joltage =""
+        for i in range(0, nb):
+            joltage = joltage+line[index[i]]
+            print(joltage)
+        if int(joltage) > max_joltage:
+            max_joltage = int(joltage)
+            break
+        # New index?!
+    print("=", max_joltage)
     return max_joltage
-
-    #def largest_joltage(line):
-    #    max_joltage = 0
-    #    index = [x for x in range(0, nb)]
-    #    while True:
-    #        joltage =""
-    #        for i in range(0, nb):
-    #            joltage = joltage+line[index[i]]
-    #            print(joltage)
-    #        if int(joltage) > max_joltage:
-    #            max_joltage = int(joltage)
-    #        break
-    #        # New index?!
-    #    print("=", max_joltage)
-    #    return max_joltage
 
 def main():
     # Your code here
@@ -47,7 +58,8 @@ def main():
     for line in lines:
         line = line.strip()
         print(line)
-        password += largest_joltage(line)
+        password += joltage(line)
+
 
 
 
