@@ -51,6 +51,8 @@ def main():
 
     print("Password: ", password)
 
+    if 'KNOWN' in os.environ:
+        print("Is password correct?", password == 353716783056994)
     if 'EXAMPLE' in os.environ:
         print("Is password correct?", password == 14)
 
