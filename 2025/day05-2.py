@@ -3,14 +3,6 @@
 import os
 from pprint import pp
 
-def is_invalid(s: str) -> bool:
-    # check if s is even-length and is exactly some substring repeated twice
-    n = len(s)
-    if n % 2 != 0:
-        return False
-    half = n // 2
-    return s[:half] == s[half:]
-
 def main():
     # Your code here
     print("Hello, World!")
@@ -28,58 +20,32 @@ def main():
     password = 0
     fresh = []
     for line in lines:
-        print(line)
+        # print(line)
         line = line.strip()
         if '-' not in line:
             print("End of fresh list")
             break
         minmax = line.split('-')
-        pp(minmax)
+        # pp(minmax)
         if len(minmax) != 2:
             print("ERROR: Invalid input")
-        min = int(minmax[0])
-        max = int(minmax[1])
-        print("*",min,"-", max)
-        found = False
-        for minimax in fresh:
-            print("vs.", minimax)
-            if min >= minimax[0] and max <= minimax[1]:
-                # Whole new IDs are already covered
-                print("Whole new IDs are already covered")
-                found = True
-                break
-            if max < minimax[0] or min > minimax[1]:
-                # Whole new IDs are not covered
-                continue
-            if min < minimax[0] and max > minimax[1]:
-                password += (minimax[0] - min) + (minimax[1] - max)
-                minimax[0] = min
-                minimax[1] = max
-                print("New IDs are bigger than the already covered", password)
-                print("=>", minimax)
-                found = True
-                break
-            if min < minimax[0] and max <= minimax[1]:
-                password += (minimax[0] - min)
-                minimax[0] = min
-                found = True
-                print("New IDs are partially covered but some lowers are not", password)
-                print("=>", minimax)
-                break
-            if min >= minimax[0] and max > minimax[1]:
-                password += (max - minimax[1])
-                minimax[1] = max
-                found = True
-                print("New IDs are partially covered but some highers are not", password)
-                print("=>", minimax)
-                break
-        if not found:
-            password += (max - min) + 1
-            print("not included", password)
-            fresh.append([min, max])
+        cmin = int(minmax[0])
+        cmax = int(minmax[1]) + 1 
+        fresh.append([cmin, cmax])
+        # print("*",cmin,"-", cmax)
 
     #pp(fresh)
 
+    for i in range(0, len(fresh)):
+        password += max(fresh[i]) - min(fresh[i])
+        print("*", fresh[i],max(fresh[i]) - min(fresh[i]) , "p:", password)
+        for j in range(i+1, len(fresh)):
+            #inter = range(max(min(fresh[i]),min(fresh[j])), min(max(fresh[i]),max(fresh[j]))+1)
+            inter = min(max(fresh[i]), max(fresh[j])) - max(min(fresh[i]), min(fresh[j]))
+            if (inter > 0):
+                print(" vs.", fresh[j])
+                password -= inter
+                print("  =>", inter)
 
 
 
