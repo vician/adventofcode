@@ -1,18 +1,19 @@
 #!/usr/bin/python3
 
 import os
+import sys
 from pprint import pp
 
 def main():
     # Your code here
     print("Hello, World!")
-    file = 'day05-final.txt'
+    file = 'day05-final2.txt'
     if 'EXAMPLE' in os.environ:
         print("Example file")
         file = 'day05-example.txt'
     if 'KNOWN' in os.environ:
         print("Known file")
-        file = 'day05-input.txt'
+        file = 'day05-input2.txt'
     with open(file) as fp:
         lines = fp.read().splitlines()
         print("loaded", len(lines))
@@ -32,9 +33,12 @@ def main():
         cmin = int(minmax[0])
         cmax = int(minmax[1]) + 1 
         fresh.append([cmin, cmax])
+        #fresh.append(line)
         # print("*",cmin,"-", cmax)
 
-    #pp(fresh)
+    fresh = sorted(fresh)
+    # pp(fresh)
+    
 
     for i in range(0, len(fresh)):
         password += max(fresh[i]) - min(fresh[i])
@@ -53,6 +57,7 @@ def main():
 
     if 'KNOWN' in os.environ:
         print("Is password correct?", password == 353716783056994)
+        print("Diff:", 353716783056994 - password)
     if 'EXAMPLE' in os.environ:
         print("Is password correct?", password == 14)
 
