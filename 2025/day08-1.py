@@ -6,22 +6,30 @@ import sys
 import itertools
 import numpy
 
-def distance(x):
-    return numpy.sqrt(numpy.dot(x[0] - x[1], x[0] - x[1]))
-    return numpy.linalg.norm(x[0]-[1])
+def get_point(points, row):
+    d = points[row].split(',')
+    x = int(d[0])
+    y = int(d[1])
+    z = int(d[2])
+    return numpy.array((x,y,z))
 
-def sort_points(boxes, count=2):
-    sboxes = {}
-    for x in itertools.combinations(boxes,count):
-        d = distance(x)
+def distance(x, points):
+    a = get_point(points, x[0])
+    b = get_point(points, x[1])
+    return numpy.sqrt(numpy.dot(a - b, a - b))
+
+def sort_points(points, count=2):
+    boxes = {}
+    for x in itertools.combinations(range(len(points)),count):
+        d = distance(x, points)
         # print(x, d)
-        if int(d) not in sboxes:
-            sboxes[int(d)] = [x]
+        if int(d) not in boxes:
+            boxes[int(d)] = [x]
         else:
-            sboxes[int(d)].append(x)
+            boxes[int(d)].append(x)
             # sys.exit(1)
     # pp(sboxes)
-    return dict(sorted(sboxes.items()))
+    return dict(sorted(boxes.items()))
 
 
 def main():
@@ -35,37 +43,61 @@ def main():
         print("Known file")
         file = 'day08-input.txt'
     with open(file) as fp:
-        lines = fp.read().splitlines()
-        print("loaded", len(lines))
-
-    password = 0
-    boxes = []
-
-    for line in lines:
-        p =line.split(',')
-        boxes.append(numpy.array((int(p[0]),int(p[1]),int(p[2]))))
-
-    #boxes=sorted(boxes)
+        points = fp.read().splitlines()
+        print("loaded", len(points))
 
 
-    sboxes = sort_points(boxes)
-    pp(sboxes)
+    sboxes = sort_points(points)
+    # pp(sboxes)
+    i = 0
+    for items in sboxes:
+        if i >= 10: break
+        for pair in sboxes[items]:
+            print(pair[0], pair[1], get_point(points, pair[0]), get_point(points, pair[1]))
+        print("----")
+        i+=1
 
     circuits = []
-    for pair in sboxes:
-        print(pair)
-        if len(circuits) == 0:
-            print("empty, adding")
-            circuits.append(pair)
-            continue
-        for c in circuits:
-            if pair[0] in c:
+    #used = ()
+    j = 0
+    for items in sboxes:
+        #pp(circuits)
+        if j >= 1000: break
+        for pair in sboxes[items]:
+            print("p:", pair)
+            #print("u:", used)
+            ai = -1
+            bi = -1
+            for i, c in enumerate(circuits):
+                if pair[0] in c and pair[1] in c:
+                    ai = i
+                    bi = i
+                if pair[0] in c:
+                    ai = i
+                if pair[1] in c:
+                    bi = i
+            if ai == -1 and bi == -1:
+                print("Not found")
+                circuits.append(pair)
+                #used += (pair)
+            if ai != -1 and bi == -1:
                 print("adding second")
-                c.append(pair[1])
-            if pair[1] in c:
+                circuits[ai] += (pair[1],)
+                #used += (pair[1],)
+            if ai == -1 and bi != -1:
                 print("adding first")
-                c.append(pair[0])
+                circuits[bi] += (pair[0],)
+                #used += (pair[0],)
+            if ai != -1 and bi != -1 and ai != bi:
+                print("connecting circuits")
+                circuits[ai] += circuits[bi]
+                circuits[bi] = ()
+            j+=1
+    print("circuits:")
+    circuits = sorted(circuits, key=len, reverse=True)
     pp(circuits)
+    
+    password = len(circuits[0]) * len(circuits[1]) * len(circuits[2])
 
     #for key, points in sboxes.items():
     #    print(key, points)
