@@ -11,7 +11,7 @@ def perm_for_line(btns, dia, line):
     for perm in list(permutations(btns)):
         state = list(dia.replace("#", "."))
         #print("perm:", state, perm)
-        count = switch_btns(state, perm, dia)
+        count = switch_btns(tuple(state), perm, dia)
         if cmin == -1:
             cmin = count
         elif count < cmin and count != -1:
@@ -41,6 +41,7 @@ def switch_btn(dia, pos):
     #print("switched", dia)
     return dia
 
+@lru_cache(None)
 def switch_btns(state, perm, dia):
     #perm = perm[1:-1]
     #perm = load_line2btns(perm)
@@ -52,7 +53,7 @@ def switch_btns(state, perm, dia):
         poss = load_line2btns(p)
         for pos in poss:
             #print("->", pos)
-            state = switch_btn(state, pos)
+            state = switch_btn(list(state), pos)
             #print("=>", state)
         count += 1
         if ''.join(state) == dia:
@@ -81,9 +82,6 @@ def main():
 
     for line in lines:
         print(i, line)
-        if i <= 13:
-            i+=1
-            continue
         ds = line.find("[")
         de = line.find("]")
         dia = line[ds+1:de]
