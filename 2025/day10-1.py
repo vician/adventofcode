@@ -5,10 +5,63 @@ from pprint import pp
 from itertools import permutations
 from functools import lru_cache
 import sys
+import collections
 
-@lru_cache(None)
+def try_btn(state, target, btns, count, last=9999999, h=""):
+    if state == target:
+        return count
+    if count > 10:
+        return 1000
+    print(count, state, target, "h:", h)
+    dobtn = {}
+    for b in btns:
+        if b == last:
+            continue
+        n = ((state ^ b) ^ target).bit_count()
+        if n not in dobtn:
+            dobtn[n] = [b]
+        else:
+            dobtn[n].append(b)
+    # dobtn = sorted(dobtn)
+    dobtn = collections.OrderedDict(sorted(dobtn.items()))
+    pp(dobtn)
+    best = 999
+    for i, l in dobtn.items():
+        for b in l:
+            state = state ^ b
+            newbest = try_btn(state, target, btns, count + 1, b)
+            if newbest < best:
+                 best = newbest
+    print("best:", best)
+    return best
+
+#@lru_cache(None)
 def perm_for_line(dia, btns):
+    return try_btn(0, dia, btns, 0)
+    print(dia, btns)
     cmin = -1
+    count = 0
+    state = 0
+    while True:
+        minchanges = 10
+        dobtn = 0
+        for b in btns:
+            print("b:", b)
+            n = state ^ b
+            if n.bit_count() < minchanges:
+                dobtn = n
+        if dobtn == 0:
+            print("ERROR, can't find")
+            sys.exit(1)
+        count += 1
+        if state == dia:
+            if cmin == -1:
+                cmin = count
+                break
+            elif count < cmin and count != -1:
+                cmin = count
+    return cmin
+    sys.exit(1)
     for perm in list(permutations(btns)):
         state = 0
         #print("perm:", state, perm)
@@ -144,6 +197,7 @@ def main():
             cmin = perm_for_line(diabin, tuple(btns))
             #cmin = perm_for_line(tuple(btns), dia, line)
             password += cmin
+        break
         i+=1
 
     print("Password: ", password)
