@@ -4,25 +4,40 @@ import os
 from pprint import pp
 from itertools import permutations
 from functools import lru_cache
+import sys
 
 @lru_cache(None)
-def perm_for_line(btns, dia, line):
+def perm_for_line(dia, btns):
     cmin = -1
     for perm in list(permutations(btns)):
-        state = list(dia.replace("#", "."))
+        state = 0
         #print("perm:", state, perm)
-        count = switch_btns(tuple(state), perm, dia)
-        if cmin == -1:
-            cmin = count
-        elif count < cmin and count != -1:
-            cmin = count
+        count = 0
+        for p in perm:
+            count += 1
+            if count == 10:
+                break
+            #print(state, p)
+            state = state ^ p
+            #print("=>", state)
+            if state == dia:
+                #print("found!")
+                if cmin == -1:
+                    cmin = count
+                elif count < cmin and count != -1:
+                    cmin = count
+        #count = switch_btns(tuple(state), perm, dia)
+            #if cmin == -1:
+        #cmin = count
+            # elif count < cmin and count != -1:
+        #cmin = count
         #for btn in perm:
         #    state = switch_btns(state, perm, dia)
         #    print(state, dia)
         #if str(state) == dia:
         #    print("Found!")
         #    break
-    print("final for line", line, cmin)
+    print("final for line", cmin)
     return cmin
 
 def load_line2btns(line):
@@ -66,6 +81,30 @@ def switch_btns(state, perm, dia):
             return -1
     return -1
 
+def dia2bin(dia):
+    r = ''
+    for c in dia:
+        if c == '#':
+            r += '1'
+        else:
+            r+= '0'
+    return int(r, 2)
+
+def btns2bin(btns, length):
+    # pp(btns)
+    r = []
+    for btn in btns:
+        a = ""
+        e = btn[1:-1].split(',')
+        #print(e)
+        for i in range(length):
+            if str(i) in e:
+                a += '1'
+            else:
+                a += '0'
+        r.append(int(a, 2))
+    return r
+
 def main():
     # Your code here
     print("Hello, World!")
@@ -88,14 +127,23 @@ def main():
         ds = line.find("[")
         de = line.find("]")
         dia = line[ds+1:de]
+        diabin = dia2bin(dia)
         js = line.find("{")
         je = line.find("}")
         req = line[js+1:je]
-        btns=line[de+2:js-1].split()
-        #print("diagram:", dia, "req:", req, "btns:",btns)
-        #break
-        cmin = perm_for_line(tuple(btns), dia, line)
-        password += cmin
+        btns = btns2bin(line[de+2:js-1].split(), len(dia))
+        print("  dia:", diabin, "btns:",btns)
+        if diabin in btns:
+            print("Quickly solved")
+            password += 1
+        else:
+            if i in [13]:
+                i += 1
+                print("skip")
+                continue
+            cmin = perm_for_line(diabin, tuple(btns))
+            #cmin = perm_for_line(tuple(btns), dia, line)
+            password += cmin
         i+=1
 
     print("Password: ", password)
