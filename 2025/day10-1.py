@@ -41,7 +41,7 @@ def switch_btn(dia, pos):
     #print("switched", dia)
     return dia
 
-@lru_cache(None)
+#@lru_cache(None)
 def switch_btns(state, perm, dia):
     #perm = perm[1:-1]
     #perm = load_line2btns(perm)
@@ -61,6 +61,9 @@ def switch_btns(state, perm, dia):
             return count
             #else:
             #print("wrong", ''.join(state), dia)
+        if count > len(dia):
+            #print("aborting", count)
+            return -1
     return -1
 
 def main():
