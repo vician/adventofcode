@@ -3,36 +3,64 @@
 import os
 from pprint import pp
 from itertools import permutations
+from functools import lru_cache
+
+@lru_cache(None)
+def perm_for_line(btns, dia, line):
+    cmin = -1
+    for perm in list(permutations(btns)):
+        state = list(dia.replace("#", "."))
+        #print("perm:", state, perm)
+        count = switch_btns(state, perm, dia)
+        if cmin == -1:
+            cmin = count
+        elif count < cmin and count != -1:
+            cmin = count
+        #for btn in perm:
+        #    state = switch_btns(state, perm, dia)
+        #    print(state, dia)
+        #if str(state) == dia:
+        #    print("Found!")
+        #    break
+    print("final for line", line, cmin)
+    return cmin
 
 def load_line2btns(line):
-    pp("load_line2btns")
-    pp(line)
+    #pp("load_line2btns")
+    #pp(line)
     btns=line[1:-1]
     return btns.split(',')
 
 def switch_btn(dia, pos):
-    print("switch_btn", dia, pos)
-    print(dia[int(pos)])
+    #print("switch_btn", dia, pos)
+    #print(dia[int(pos)])
     if dia[int(pos)] == '#':
         dia[int(pos)] = '.'
     else:
         dia[int(pos)] = '#'
-    print("switched", dia)
+    #print("switched", dia)
     return dia
 
-def switch_btns(dia, perm):
-    perm = perm[1:-1]
+def switch_btns(state, perm, dia):
+    #perm = perm[1:-1]
     #perm = load_line2btns(perm)
-    print("switch_btns", dia, perm)
+    #print("switch_btns", state, perm, dia)
     #poss = str(perm[1:-1]).split(',')
+    count = 0
     for p in perm:
-        print("*", p)
+        #print("*", p)
         poss = load_line2btns(p)
         for pos in poss:
-            print("->", pos)
-            dia = switch_btn(dia, pos)
-            print("=>", dia)
-    return dia
+            #print("->", pos)
+            state = switch_btn(state, pos)
+            #print("=>", state)
+        count += 1
+        if ''.join(state) == dia:
+            #print("Found!", count)
+            return count
+            #else:
+            #print("wrong", ''.join(state), dia)
+    return -1
 
 def main():
     # Your code here
@@ -49,9 +77,13 @@ def main():
         print("loaded", len(lines))
 
     password = 0
+    i = 0
 
     for line in lines:
-        print(line)
+        print(i, line)
+        if i <= 13:
+            i+=1
+            continue
         ds = line.find("[")
         de = line.find("]")
         dia = line[ds+1:de]
@@ -59,21 +91,11 @@ def main():
         je = line.find("}")
         req = line[js+1:je]
         btns=line[de+2:js-1].split()
-        print("diagram:", dia, "req:", req, "btns:",btns)
-        min = 0
-        for perm in list(permutations(btns)):
-            state = list(dia.replace("#", "."))
-            print(state, perm)
-            for btn in perm:
-                state = switch_btns(state, perm)
-                print(state, dia)
-                if str(state) == dia:
-                    print("Found!")
-                    break
-            if str(state) == dia:
-                print("Found!")
-                break
-        break
+        #print("diagram:", dia, "req:", req, "btns:",btns)
+        #break
+        cmin = perm_for_line(tuple(btns), dia, line)
+        password += cmin
+        i+=1
 
     print("Password: ", password)
 
