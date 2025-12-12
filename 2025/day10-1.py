@@ -2,7 +2,7 @@
 
 import os
 from pprint import pp
-from itertools import permutations
+import itertools
 from functools import lru_cache
 import sys
 import collections
@@ -37,61 +37,27 @@ def try_btn(state, target, btns, count, last=9999999, h=""):
 
 #@lru_cache(None)
 def perm_for_line(dia, btns):
-    return try_btn(0, dia, btns, 0)
-    print(dia, btns)
-    cmin = -1
+    solved = False
     count = 0
-    state = 0
-    while True:
-        minchanges = 10
-        dobtn = 0
-        for b in btns:
-            print("b:", b)
-            n = state ^ b
-            if n.bit_count() < minchanges:
-                dobtn = n
-        if dobtn == 0:
-            print("ERROR, can't find")
-            sys.exit(1)
+    while not solved:
         count += 1
-        if state == dia:
-            if cmin == -1:
-                cmin = count
-                break
-            elif count < cmin and count != -1:
-                cmin = count
-    return cmin
-    sys.exit(1)
-    for perm in list(permutations(btns)):
-        state = 0
-        #print("perm:", state, perm)
-        count = 0
-        for p in perm:
-            count += 1
-            if count == 10:
-                break
-            #print(state, p)
-            state = state ^ p
-            #print("=>", state)
-            if state == dia:
-                #print("found!")
-                if cmin == -1:
-                    cmin = count
-                elif count < cmin and count != -1:
-                    cmin = count
-        #count = switch_btns(tuple(state), perm, dia)
-            #if cmin == -1:
-        #cmin = count
-            # elif count < cmin and count != -1:
-        #cmin = count
-        #for btn in perm:
-        #    state = switch_btns(state, perm, dia)
-        #    print(state, dia)
-        #if str(state) == dia:
-        #    print("Found!")
-        #    break
-    print("final for line", cmin)
-    return cmin
+        if count == 10:
+            print("ERROR! I can;t find it")
+            sys.exit(1)
+            break
+        for perm in list(itertools.combinations_with_replacement(btns, count)):
+            state = 0
+            #print("perm:", perm, state)
+            for p in perm:
+                #print(state, p)
+                state = state ^ p
+                #print("=>", state)
+                if state == dia:
+                    #print("Solved", count, state)
+                    solved = True
+                    break
+    print("final for line", count)
+    return count
 
 def load_line2btns(line):
     #pp("load_line2btns")
@@ -186,18 +152,14 @@ def main():
         req = line[js+1:je]
         btns = btns2bin(line[de+2:js-1].split(), len(dia))
         print("  dia:", diabin, "btns:",btns)
-        if diabin in btns:
-            print("Quickly solved")
-            password += 1
-        else:
-            if i in [13]:
-                i += 1
-                print("skip")
-                continue
-            cmin = perm_for_line(diabin, tuple(btns))
-            #cmin = perm_for_line(tuple(btns), dia, line)
-            password += cmin
-        break
+        #if diabin in btns:
+        #    print("Quickly solved")
+        #    password += 1
+        #else:
+        cmin = perm_for_line(diabin, tuple(btns))
+        #cmin = perm_for_line(tuple(btns), dia, line)
+        password += cmin
+        #break
         i+=1
 
     print("Password: ", password)
