@@ -42,18 +42,11 @@ def parse(filename, result=None):
                 if find_corner(x + z, y, values) and find_corner(x, y + z, values) and find_corner(x + z, y + z, values):
                     count += 1
                     #print("shouldnt happen")
-                else:
-                    # rotated left
-                    #print("rotated left",x,y,z,max(x,y))
-                    for w in range(1, max(x,y)+1):
-                        #print("w", w)
-                        if find_corner(x + z, y - w, values) and find_corner(x + w, y + z, values) and find_corner(x + z + w, y - w + z, values):
-                            count += 1
-                    # rotated right
-                    #print("rotated right",x,y,z, max(x,y))
-                    for w in range(1, max(x,y)+1):
-                        if find_corner(x + w, y - z, values) and find_corner(x + z, y + w - z, values) and find_corner(x + z + w, y - z, values):
-                            count += 1
+                # rotated
+                for w in range(1, y + 1):
+                    #print("w", w)
+                    if find_corner(x + z, y - w, values) and find_corner(x + w, y + z, values) and find_corner(x + z + w, y - w + z, values):
+                        count += 1
     print("result", filename, count)
 
     if result is not None:
@@ -72,9 +65,8 @@ def main():
     parse("day03-2e7.txt", 6)
 
     parse("day03-2e8.txt", 5)
-    return
 
-    #parse("day03-2e9.txt", 196)
+    parse("day03-2e9.txt", 196)
     
     parse("day03-2.txt")
 
