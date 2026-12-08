@@ -2,7 +2,6 @@ from typing import Any
 
 
 import os
-import sys
 
 def parse(lines, resultX=None, resultY=None):
     known = {}
@@ -23,28 +22,34 @@ def parse(lines, resultX=None, resultY=None):
 
     print("known", known)
     print("unknown", unknown)
-    while len(unknown) > 0:
-        c  = next(iter(unknown))
-        line = unknown[c]
-        print("checking", c, line)
-        if line[1] == "from":
-            if line[2] in known:
+    while unknown:
+        progress = False
+        for c, line in list(unknown.items()):
+            print("checking", c, line)
+            if line[1] == "from" and line[2] in known:
                 print("found", line[2], known[line[2]])
                 xy = line[0].split(",")
                 known[c] = (known[line[2]][0] + int(xy[0]), known[line[2]][1] + int(xy[1]))
                 print(c, known[c])
                 unknown.pop(c)
-        if line[1] == "between":
-            print("between", line[2], line[3])
-            sys.exit(1)
+                progress = True
+            if line[0] == "between" and line[1] in known and line[3] in known:
+                print("found", line[2], known[line[3]])
+                known[c] = ((known[line[1]][0] + known[line[3]][0]) // 2, (known[line[1]][1] + known[line[3]][1]) // 2)
+                print(c, known[c])
+                unknown.pop(c)
+                progress = True
         print("known", known)
         print("unknown", unknown)
-        c  = next(iter(unknown))
-    #if resultX is not None and resultY is not None:
-    #    assert together == result
+        if not progress:
+            print("SHOVEL", known["SHOVEL"])
+            if resultX is not None and resultY is not None:
+                assert resultX == known["SHOVEL"][0]
+                assert resultY == known["SHOVEL"][1]
+            raise RuntimeError(f"Unable to resolve remaining entries: {unknown}")
 
 def main():
-    with open('day07-1e.txt') as fp:
+    with open('day07-1.txt') as fp:
         lines = fp.read().splitlines()
         print("loaded", len(lines))
     parse(lines, 10185, 13797)
