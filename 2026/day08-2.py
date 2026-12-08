@@ -1,42 +1,27 @@
-from typing import Any
+from math import isqrt
 
 
-import os
-import sys
-import itertools
+def char_at(seed, index):
+    while index >= len(seed):
+        q = index - len(seed)
+        iteration = (isqrt(1 + 8 * q) - 1) // 2 + 1
+        previous_length = len(seed) + (iteration - 1) * iteration // 2
+        index = 2 * iteration - 2 - (index - previous_length)
+    return seed[index]
 
 
 def parse(seed, start=60, length=8, result=None):
-    start += 100000000000000
-    print("parse", seed, start, length)
-    line = seed
-    i = 1
-    while len(line) < start + length:
-        if i % 1000000 == 0:
-            print("i", i, "line length", len(line))
-            #print("i", i, "line length", len(line))
-        #print("i", i, "line", line)
-        new = (line[i-1:i-1+i])
-        new_r = new[::-1]
-        #print("new", new, new_r)
-        line += new_r
-        i += 1
-        if i == 100+100000000000000:
-            raise RuntimeError("Too many iterations")
-    
-    print(line)
-    password = line[start-1:start-1+length]
-    print("result >", password, "<")
+    target_start = start + 100000000000000 - 1
+    password = "".join(
+        char_at(seed, target_start + offset) for offset in range(length)
+    )
     if result is not None:
         assert password == result
+    return password
 
 def main():
-    # Your code here
-    print("Hello, World!")
-
     parse("abcde", 60, 8, "edebcaac")
-    return
-    parse("kjfvqbtp", 1506, 16)
+    print(parse("kjfvqbtp", 1506, 16))
 
 
 if __name__ == "__main__":
