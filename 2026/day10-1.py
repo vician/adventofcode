@@ -29,6 +29,14 @@ def robot_go(x, y, values, path_length, past):
         robot_go(x, y - 1, values, path_length + 1, past)
     )
 
+def do_robots(robots, values):
+    total_path_length = 0
+    for robot in robots:
+        x, y = robot
+        path_length = do_robot(x, y, values)
+        total_path_length += path_length
+    return total_path_length
+
 def do_robot(x, y, values):
     print("robot", x, y)
     assert values[x][y] == "@"
@@ -41,12 +49,10 @@ def parse(filename, result=None):
     values = []
     print(filename)
     robots = []
+    count = 1
     sum = 0
     with open(filename, encoding="utf-8") as file:
-        #values = [[x for x in line.split()] for line in file]
         for x, line in enumerate(file):
-            if line.strip() == "":
-                print("END OF THE AREA", x)
             # find all the robots
             start = 0
             while (index := line.find("@", start)) != -1:
@@ -54,12 +60,18 @@ def parse(filename, result=None):
                 start = index + 1
 
             values.append(list(line.strip()))
+            if line.strip() == "":
+                print("END OF THE AREA", x, robots, len(values))
+                count *= do_robots(robots, values)
+                robots = []
+                #values = []
 
-    print("robots:", robots)
+    if len(robots) > 0:
+        print("last robots:", robots)
+        count *= do_robots(robots, values)
+    #print("robots:", robots)
 
-    count = 0
-    for robot in robots:
-        count += do_robot(robot[0], robot[1], values)
+    #count = do_robots(robots, values)
 
     print("result", filename, count)
     if result is not None:
@@ -68,9 +80,9 @@ def parse(filename, result=None):
 def main():
     # Your code herea
     print("Hello, World!")
-    parse("day10-1e1.txt", 28)
-    parse("day10-1e2.txt", 36)
-    parse("day10-1e3.txt", 48)
+    #parse("day10-1e1.txt", 28)
+    #parse("day10-1e2.txt", 36)
+    #parse("day10-1e3.txt", 48)
     parse("day10-1e.txt", 48384)
     return
     parse("day03-1e2.txt", 1)
