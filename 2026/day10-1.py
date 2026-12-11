@@ -84,6 +84,7 @@ def main():
     #parse("day10-1e2.txt", 36)
     #parse("day10-1e3.txt", 48)
     parse("day10-1e.txt", 48384)
+    parse("day10-1.txt")
     return
     parse("day03-1e2.txt", 1)
     parse("day03-1e3.txt", 1)
