@@ -37,13 +37,16 @@ def do_robot(x, y, values):
     return path_length
 
 
-def parse(file, result=None):
+def parse(filename, result=None):
     values = []
-    print(file)
+    print(filename)
     robots = []
-    with open(file, encoding="utf-8") as file:
+    sum = 0
+    with open(filename, encoding="utf-8") as file:
         #values = [[x for x in line.split()] for line in file]
         for x, line in enumerate(file):
+            if line.strip() == "":
+                print("END OF THE AREA", x)
             # find all the robots
             start = 0
             while (index := line.find("@", start)) != -1:
@@ -52,20 +55,23 @@ def parse(file, result=None):
 
             values.append(list(line.strip()))
 
-    print(values)
     print("robots:", robots)
 
     count = 0
     for robot in robots:
         count += do_robot(robot[0], robot[1], values)
 
+    print("result", filename, count)
     if result is not None:
         assert count == result
 
 def main():
     # Your code herea
     print("Hello, World!")
-    parse("day10-1e.txt", 28)
+    parse("day10-1e1.txt", 28)
+    parse("day10-1e2.txt", 36)
+    parse("day10-1e3.txt", 48)
+    parse("day10-1e.txt", 48384)
     return
     parse("day03-1e2.txt", 1)
     parse("day03-1e3.txt", 1)
