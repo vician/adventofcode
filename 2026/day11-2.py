@@ -30,26 +30,25 @@ def parse(line, acc):
     return acc
 
 
-def parse_file(filename, acc, result):
-    with open(filename) as fp:
-        for line in fp:
-            acc = parse(line, acc)
-
+def run_program(program, acc, result):
+    for line in program:
+        acc = parse(line, acc)
     if acc == result:
         return True
     return False
 
 
 def main():
+    with open("day11-1.txt", encoding="utf-8") as fp:
+        program = fp.readlines()
+
     count = 0
-    for acc in range(1, 1000000):
-        if acc % 10000 == 0:
+    for acc in range(-1000000, 1000000):
+        if acc % 100000 == 0:
             print(acc)
-        if parse_file("day11-1.txt", acc, 2026):
+        if run_program(program, acc, 2026):
             count += 1
     print(f"Found {count} valid initial values")
-    assert count == 40
-    #parse_file("day11-1.txt")
 
 if __name__ == "__main__":
     main()
